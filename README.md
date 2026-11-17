@@ -41,6 +41,13 @@ python -m pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/
 python -m pip install -r requirements.txt
 ```
 
+On sm_120 use a CUDA 12.8 build instead:
+
+```bash
+python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cu128
+python -m pip install -r requirements.txt
+```
+
 ## Run on DTU HPC
 
 **1. Prepare the data (once).** This writes `data/regression/` and `data/classification/` (each with `train.csv`, `val.csv`, `test.csv`) and takes a few minutes. Open a terminal and run:
@@ -57,7 +64,7 @@ bsub -env "MODEL=morgan_mlp, TASK=classification" < finetune.sh
 bsub -env "MODEL=atom_jepa, OVERRIDES=readout=linear train.epochs=10" < finetune.sh
 ```
 
-`MODEL` is `atom_jepa`, `morgan_mlp`, `rdkit_mlp`, `morgan_rdkit_mlp` or `morgan_rdkit_lgbm`. `TASK` is `regression` or `classification`. `OVERRIDES` takes any Hydra settings, separated by spaces. Check jobs with `bjobs`.
+`MODEL` is `atom_jepa`, `morgan_mlp`, `rdkit_mlp`, `morgan_rdkit_mlp`, `morgan_rdkit_lgbm` or `chemberta`. `TASK` is `regression` or `classification`. `OVERRIDES` takes any Hydra settings, separated by spaces. Check jobs with `bjobs`.
 
 ## Tasks and results
 
@@ -91,6 +98,7 @@ The original challenge ends before this project starts, so we run our own leader
 | `model=` | Input | Default readout |
 |---|---|---|
 | `atom_jepa` | 3D conformer → pretrained Atom-JEPA encoder (fine-tuned) | `mlp` |
+| `chemberta` | SMILES string → pretrained ChemBERTa encoder (fine-tuned) | `mlp` |
 | `morgan_mlp` | Morgan count fingerprint | `mlp` |
 | `rdkit_mlp` | 200 normalized RDKit descriptors | `mlp` |
 | `morgan_rdkit_mlp` | Both, concatenated | `mlp` |

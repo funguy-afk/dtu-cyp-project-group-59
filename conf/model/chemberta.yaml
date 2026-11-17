@@ -1,0 +1,23 @@
+# @package _global_
+# Pretrained ChemBERTa (SMILES RoBERTa) encoder + readout head, fine-tuned end to end.
+# No 3D conformers needed: the model consumes the 2D SMILES strings directly.
+defaults:
+  - override /readout: mlp
+
+model:
+  name: chemberta
+  type: chemberta
+  checkpoint: seyonec/ChemBERTa-zinc-base-v1
+  revision: 761d6a18cf99db371e0b43baf3e2d21b3e865a20
+  max_length: 256
+  pooling: mean            # mean (attention-masked) | cls
+  precision: fp32         # bf16 (autocast) is faster on Blackwell
+  freeze_encoder: false    # true trains only the readout head
+  encoder_lr: 1.0e-5
+  readout_lr: 1.0e-3
+
+train:
+  epochs: 20
+  batch_size: 64
+  weight_decay: 1.0e-4
+  grad_clip: 1.0

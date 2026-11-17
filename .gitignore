@@ -6,3 +6,4 @@ data/
 runs/
 outputs/*
 !outputs/.gitkeep
+.idea
