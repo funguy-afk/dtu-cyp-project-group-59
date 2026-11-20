@@ -6,3 +6,5 @@ data/
 runs/
 outputs/*
 !outputs/.gitkeep
+02-baseline.ipynb
+*comp.json
