@@ -78,3 +78,60 @@ def run_training(cfg, out):
     vp = val[['SMILES', 'Molecule_Name']].copy()
     vp[targets] = validation_predictions
     vp.to_csv(out / 'validation_predictions.csv', index=False)
+
+
+def write_test_results(predict_frame, data, out, targets, task):
+    test = pd.read_csv(data / task / 'test.csv')
+    if not len(test):
+        raise ValueError('Empty test set')
+    seen = set()
+    for split in ('train', 'val'):
+        seen.update(pd.read_csv(data / task / f'{split}.csv', usecols=['canonical_smiles']).canonical_smiles)
+    if seen & set(test.canonical_smiles):
+        raise ValueError('Exact molecule leakage into the test split')
+    predictions = predict_frame(test)
+    if not np.isfinite(predictions).all():
+        raise RuntimeError('Nonfinite predictions')
+    test_scores = metrics(test, predictions, targets, task)
+    (out / 'test_metrics.json').write_text(json.dumps(test_scores, indent=2))
+    # Classification exports probabilities; metrics use a fixed 0.5 threshold.
+    output = test[['SMILES', 'Molecule_Name']].copy()
+    output[targets] = predictions
+    output.to_csv(out / 'test_predictions.csv', index=False)
+    print(f'Held-out test metrics: {test_scores}')
+    return test_scores
+
+
+def evaluate_saved_run(out, data, device='cpu'):
+    """Restore a validation-selected run and evaluate it against the original splits."""
+    out, data = Path(out), Path(data)
+    cfg = OmegaConf.load(out / 'config.json')
+    if cfg.split_sha256 != split_hashes(data, cfg.task):
+        raise ValueError(f'Data split hashes differ for {out}')
+    if not (out / 'validation_metrics.json').is_file():
+        raise ValueError(f'Validation results missing for {out}')
+    if (out / 'test_metrics.json').is_file() and (out / 'test_predictions.csv').is_file():
+        return json.loads((out / 'test_metrics.json').read_text())
+
+    targets = list(cfg.targets)
+    if cfg.model.type == 'lightgbm':
+        model = LightGBMModel(cfg.model, data, cfg.seed)
+        boosters = [lgb.Booster(model_file=str(out / f'{target}.lgbm.txt')) for target in targets]
+
+        def predict_frame(frame):
+            features = model.features(frame)
+            return np.column_stack([booster.predict(features, num_threads=cfg.model.params.n_jobs)
+                                    for booster in boosters])
+    else:
+        model = MODELS[cfg.model.type](cfg.model, cfg.readout, len(targets), data, device)
+        if cfg.model.type == 'features':
+            train = pd.read_csv(data / cfg.task / 'train.csv').dropna(subset=targets, how='all')
+            model.fit_preprocessing(train)
+        saved = torch.load(out / 'best.pt', map_location=device, weights_only=True)
+        model.load_state_dict(saved['model'])
+
+        def predict_frame(frame):
+            loader = model.loader(frame, targets, cfg.train.batch_size)
+            return predict(model, loader, cfg.task, saved['mean'], saved['std'])
+
+    return write_test_results(predict_frame, data, out, targets, cfg.task)
