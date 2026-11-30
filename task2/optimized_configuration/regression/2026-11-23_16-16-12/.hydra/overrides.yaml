@@ -1,4 +1,0 @@
-- model=morgan_rdkit_lgbm_regression
-- task=regression
-- seed=42
-- device=cuda
