@@ -6,6 +6,7 @@ data/
 runs/
 outputs/*
 !outputs/.gitkeep
+.idea
 02-baseline.ipynb
 *comp.jsonruns/
 runs/**
