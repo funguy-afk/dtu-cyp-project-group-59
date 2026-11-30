@@ -11,4 +11,4 @@ outputs/*
 *comp.jsonruns/
 runs/**
 data/**
-task2/out/*
+task2/
