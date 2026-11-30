@@ -19,6 +19,7 @@ from sklearn.metrics import matthews_corrcoef, mean_absolute_error, r2_score, ro
 from models import MODELS
 from models.gbm import LightGBMModel
 from prepare_data import REG, CLS
+import optuna
 
 
 def masked_loss(pred, y, task, mean, std):
@@ -182,8 +183,48 @@ def main(cfg):
     baseline = np.tile(train[targets].mean().to_numpy(), (len(val), 1))
     (out / 'baseline_metrics.json').write_text(json.dumps(metrics(val, baseline, targets, task), indent=2))
     if cfg.model.type == 'lightgbm':
-        model = LightGBMModel(cfg.model, data, cfg.seed)
-        best = model.fit(train, val, targets, task, out)
+        models = {}
+        best_iterations = {}
+        def objective(trial, models, best_iterations):
+            trial_cfg = OmegaConf.create(OmegaConf.to_container(cfg.model, resolve=True))
+            params = OmegaConf.to_container(trial_cfg.params, resolve=True)
+
+            params.update({
+                "reg_alpha": trial.suggest_float("lambda_l1", 1e-8, 10.0, log=True),
+                "reg_lambda": trial.suggest_float("lambda_l2", 1e-8, 10.0, log=True),
+                "num_leaves": trial.suggest_int("num_leaves", 2, 256),
+                "min_child_samples": trial.suggest_int("min_child_samples", 5, 100),
+                "learning_rate": trial.suggest_float("learning_rate", 1e-3, 0.5),
+            })
+            trial_cfg.params = params 
+
+            trial_out = out / "trials" / str(trial.number)
+            trial_out.mkdir(parents=True, exist_ok=True)
+
+            model = LightGBMModel(trial_cfg, data, cfg.seed) 
+            best_iterations[trial.number] = model.fit(train, val, targets, task, out)
+            
+            preds = model.predict(val)
+            trial_metrics = metrics(val, preds, targets, task)
+            (trial_out / 'optuna_validation_metrics.json').write_text(json.dumps({trial.number: {'params': trial.params, 'metrics': trial_metrics}}, indent=2))
+            accuracy = trial_metrics['macro_' + ('MCC' if task == 'classification' else 'ST-RAE') ]
+            models[trial.number] = model
+            return accuracy
+
+        study = optuna.create_study(direction='maximize' if task == 'classification' else 'minimize')
+        study.optimize(lambda trial: objective(trial, models, best_iterations), n_trials=200, n_jobs=8)
+
+        trial = study.best_trial
+
+        (out / 'hyperparameter_search_results.json').write_text(json.dumps({
+            "num_trials": len(study.trials),
+            "best_trial": trial.number,
+            "best_value": trial.value,
+            "best_params": trial.params
+        }))
+
+        model = models[trial.number]
+        best = best_iterations[trial.number]
         (out / 'best_iterations.json').write_text(json.dumps(best, indent=2))
         predict_frame = model.predict
     else:
@@ -193,6 +234,8 @@ def main(cfg):
     vp = val[['SMILES', 'Molecule_Name']].copy()
     vp[targets] = validation_predictions
     vp.to_csv(out / 'validation_predictions.csv', index=False)
+
+    # Evaluate the model selected by optuna on the held out split
     # Only now load and evaluate the held-out labelled test split.
     test = pd.read_csv(data / task / 'test.csv')
     if not len(test):

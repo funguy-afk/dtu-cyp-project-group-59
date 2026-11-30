@@ -1,0 +1,4 @@
+- model=morgan_rdkit_lgbm_classification
+- task=classification
+- seed=42
+- device=cuda

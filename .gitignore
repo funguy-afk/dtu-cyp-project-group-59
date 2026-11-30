@@ -7,4 +7,7 @@ runs/
 outputs/*
 !outputs/.gitkeep
 02-baseline.ipynb
-*comp.json
+*comp.jsonruns/
+runs/**
+data/**
+task2/out/*
