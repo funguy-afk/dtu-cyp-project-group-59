@@ -97,6 +97,8 @@ def train_torch(cfg, train, val, targets, task, data, out):
     val_loader = model.loader(val, targets, batch_size)
     optimizer = torch.optim.AdamW(model.param_groups(), weight_decay=cfg.train.weight_decay)
     best = float('inf')
+    keep_checkpoint = cfg.get('keep_checkpoint', True)
+    best_state = None
     for epoch in range(1, cfg.train.epochs + 1):
         model.train()
         loss_sum, observed = 0., 0
@@ -126,9 +128,20 @@ def train_torch(cfg, train, val, targets, task, data, out):
         print(json.dumps(record), flush=True)
         if selection < best:
             best = selection
-            torch.save({'model': model.state_dict(), 'mean': mean, 'std': std,
-                        'epoch': epoch, 'config': cfg_dict(cfg)}, out / 'best.pt')
-    saved = torch.load(out / 'best.pt', map_location=model.device, weights_only=True)
+            state = {'model': model.state_dict(), 'mean': mean, 'std': std,
+                     'epoch': epoch, 'config': cfg_dict(cfg)}
+            if keep_checkpoint:
+                torch.save(state, out / 'best.pt')
+            else:
+                best_state = {'model': {k: v.detach().to('cpu', copy=True)
+                                        for k, v in state['model'].items()},
+                              'mean': mean.clone(), 'std': std.clone(), 'epoch': epoch}
+    if keep_checkpoint:
+        saved = torch.load(out / 'best.pt', map_location=model.device, weights_only=True)
+    elif best_state is None:
+        raise RuntimeError('No epoch improved on the initial score; nothing to restore')
+    else:
+        saved = best_state
     model.load_state_dict(saved['model'])
     mean, std = saved['mean'], saved['std']
     print(f'Best epoch: {saved["epoch"]}', flush=True)
