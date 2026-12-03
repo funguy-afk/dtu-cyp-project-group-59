@@ -1,0 +1,28 @@
+# @package _global_
+# Pretrained GROVER (graph transformer) encoder + readout head, fine-tuned end to end.
+# No 3D conformers needed: the model consumes the 2D graph built from SMILES.
+# Download a checkpoint first (see the README) and point model.checkpoint at it.
+defaults:
+  - override /readout: mlp
+
+model:
+  name: grover
+  type: grover
+  # grover_base.pt (hidden 800, ~48M params) or grover_large.pt (hidden 1200, ~100M).
+  # The rest of the architecture (depth, attention heads, activation) is read from
+  # the checkpoint, so these settings are the only ones you choose.
+  checkpoint: grover_large.pt
+  fingerprint_source: atom  # atom | bond | both; which views to pool and concatenate
+  dropout: 0.1              # Not stored in the checkpoint: a fine-tuning choice
+  bond_drop_rate: 0.0       # GROVER's bond-dropping augmentation, training batches only
+  precision: fp32           # bf16 (autocast) is faster on L40s/A100/Blackwell
+  freeze_encoder: false     # true trains only the readout head
+  num_workers: 4            # Featurization is on the CPU; keep in step with -n in finetune.sh
+  encoder_lr: 5.0e-5        # GROVER's own fine-tuning used ~1e-4 with warmup
+  readout_lr: 1.0e-3
+
+train:
+  epochs: 20
+  batch_size: 16            # Lower this first if the large checkpoint runs out of memory
+  weight_decay: 1.0e-4
+  grad_clip: 1.0

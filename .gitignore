@@ -7,3 +7,5 @@ runs/
 outputs/*
 !outputs/.gitkeep
 .idea
+
+*.pt

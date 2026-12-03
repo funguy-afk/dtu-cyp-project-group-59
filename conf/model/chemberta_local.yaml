@@ -1,0 +1,23 @@
+# @package _global_
+# Pretrained ChemBERTa (SMILES transformer) + readout head, fine-tuned end to end.
+defaults:
+  - override /readout: mlp
+
+model:
+  name: chemberta
+  type: chemberta
+  # Other options: DeepChem/ChemBERTa-77M-MTR (pretrained on property regression),
+  # DeepChem/ChemBERTa-10M-MLM, seyonec/ChemBERTa-zinc-base-v1.
+  checkpoint: DeepChem/ChemBERTa-77M-MLM
+  pooling: mean             # mean over non-padding tokens | cls
+  max_length: 256           # Longer SMILES are truncated; fit_preprocessing reports how many
+  freeze_encoder: false     # true trains only the readout head
+  grad_checkpointing: false # Saves memory when fine-tuning the encoder, costs speed
+  encoder_lr: 2.0e-5
+  readout_lr: 1.0e-3
+
+train:
+  epochs: 20
+  batch_size: 32
+  weight_decay: 1.0e-2
+  grad_clip: 1.0

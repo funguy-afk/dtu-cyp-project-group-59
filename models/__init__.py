@@ -6,5 +6,7 @@ The LightGBM baseline (models/gbm.py, model.type=lightgbm) is handled separately
 from models.atom_jepa import AtomJEPAModel
 from models.baselines import FeatureModel
 from models.chemberta import ChemBERTAModel
+from models.grover import GroverModel
 
-MODELS = {'atom_jepa': AtomJEPAModel, 'features': FeatureModel, 'chemberta': ChemBERTAModel}
+MODELS = {'atom_jepa': AtomJEPAModel, 'features': FeatureModel, 'chemberta': ChemBERTAModel,
+          'grover': GroverModel}
