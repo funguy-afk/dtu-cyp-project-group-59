@@ -57,3 +57,23 @@ class AtomJEPAModel(nn.Module):
 
     def forward(self, batch):
         return self.readout(self.encoder(batch))  # Differentiable forward; do NOT use encoder.embed().
+
+
+class InitialFreezeAtomJEPA(AtomJEPAModel):
+    def __init__(self, cfg, readout, n_targets, data_directory, device):
+        super().__init__(cfg, readout, n_targets, data_directory, device)
+        self.initial_freeze = int(cfg.get('initial_freeze_epochs', 0))
+        self.current_epoch = 0
+        self.encoder.requires_grad_(False)
+        self.encoder.set_grad_checkpointing(False)
+
+    def train(self, mode=True):
+        super().train(mode)
+        if mode:
+            self.current_epoch += 1
+            if self.current_epoch <= self.initial_freeze:
+                self.encoder.eval()
+            elif self.current_epoch == self.initial_freeze + 1:
+                self.encoder.requires_grad_(True)
+                self.encoder.set_grad_checkpointing(True)
+        return self
