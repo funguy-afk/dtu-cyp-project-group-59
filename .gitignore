@@ -3,11 +3,10 @@
 __pycache__/
 *.pyc
 data/
-runs/
 outputs/*
 !outputs/.gitkeep
 .idea
 02-baseline.ipynb
 *comp.jsonruns/
-runs/**
+*.pt
 data/**

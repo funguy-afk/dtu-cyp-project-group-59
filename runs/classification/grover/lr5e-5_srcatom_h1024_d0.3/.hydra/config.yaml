@@ -1,0 +1,27 @@
+task: classification
+data: data
+seed: 42
+device: cuda
+keep_checkpoint: false
+readout:
+  type: mlp
+  hidden_dim: 1024
+  num_layers: 3
+  dropout: 0.1
+model:
+  name: grover
+  type: grover
+  checkpoint: grover_large.pt
+  fingerprint_source: atom
+  dropout: 0.3
+  bond_drop_rate: 0.0
+  precision: fp32
+  freeze_encoder: false
+  num_workers: 4
+  encoder_lr: 5.0e-05
+  readout_lr: 0.001
+train:
+  epochs: 30
+  batch_size: 8
+  weight_decay: 0.0001
+  grad_clip: 1.0

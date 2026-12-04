@@ -1,0 +1,10 @@
+[2026-11-23 20:09:44,579][httpx2][INFO] - HTTP Request: GET https://huggingface.co/api/models/seyonec/ChemBERTa-zinc-base-v1/tree/761d6a18cf99db371e0b43baf3e2d21b3e865a20/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+[2026-11-23 20:09:44,714][httpx2][INFO] - HTTP Request: GET https://huggingface.co/api/models/seyonec/ChemBERTa-zinc-base-v1/tree/761d6a18cf99db371e0b43baf3e2d21b3e865a20?recursive=true&expand=false "HTTP/1.1 200 OK"
+[2026-11-23 20:09:44,976][httpx2][INFO] - HTTP Request: HEAD https://huggingface.co/seyonec/ChemBERTa-zinc-base-v1/resolve/761d6a18cf99db371e0b43baf3e2d21b3e865a20/model.safetensors "HTTP/1.1 404 Not Found"
+[2026-11-23 20:09:44,976][huggingface_hub.utils._http][WARNING] - Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[2026-11-23 20:09:45,083][httpx2][INFO] - HTTP Request: GET https://huggingface.co/api/models/seyonec/ChemBERTa-zinc-base-v1 "HTTP/1.1 200 OK"
+[2026-11-23 20:09:45,203][httpx2][INFO] - HTTP Request: GET https://huggingface.co/api/models/seyonec/ChemBERTa-zinc-base-v1/commits/main "HTTP/1.1 200 OK"
+[2026-11-23 20:09:45,332][httpx2][INFO] - HTTP Request: GET https://huggingface.co/api/models/seyonec/ChemBERTa-zinc-base-v1/discussions?p=0 "HTTP/1.1 200 OK"
+[2026-11-23 20:09:45,458][httpx2][INFO] - HTTP Request: GET https://huggingface.co/api/models/seyonec/ChemBERTa-zinc-base-v1/commits/refs%2Fpr%2F6 "HTTP/1.1 200 OK"
+[2026-11-23 20:09:45,567][httpx2][INFO] - HTTP Request: HEAD https://huggingface.co/seyonec/ChemBERTa-zinc-base-v1/resolve/refs%2Fpr%2F6/model.safetensors.index.json "HTTP/1.1 404 Not Found"
+[2026-11-23 20:09:45,675][httpx2][INFO] - HTTP Request: HEAD https://huggingface.co/seyonec/ChemBERTa-zinc-base-v1/resolve/refs%2Fpr%2F6/model.safetensors "HTTP/1.1 302 Found"

@@ -1,0 +1,6 @@
+- model=chemberta
+- task=classification
+- train.epochs=1
+- model.precision=bf16
+- model.pooling=cls
+- model.freeze_encoder=true
