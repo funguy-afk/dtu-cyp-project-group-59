@@ -1,0 +1,7 @@
+- model=chemberta
+- task=classification
+- seed=42
+- device=cuda
+- model.freeze_encoder=true
+- train.epochs=30
+- model.precision=bf16

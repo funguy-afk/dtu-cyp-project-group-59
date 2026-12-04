@@ -1,0 +1,5 @@
+- model=chemberta
+- task=regression
+- train.epochs=30
+- model.precision=bf16
+- model.freeze_encoder=true

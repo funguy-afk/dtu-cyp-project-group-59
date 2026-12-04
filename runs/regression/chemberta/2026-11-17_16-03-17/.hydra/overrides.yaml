@@ -1,0 +1,4 @@
+- model=chemberta
+- task=regression
+- train.epochs=30
+- model.precision=bf16

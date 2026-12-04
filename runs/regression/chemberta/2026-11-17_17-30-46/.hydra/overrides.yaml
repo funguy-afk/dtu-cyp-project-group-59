@@ -1,0 +1,6 @@
+- model=chemberta
+- task=regression
+- seed=42
+- device=cuda
+- train.epochs=30
+- model.precision=bf16

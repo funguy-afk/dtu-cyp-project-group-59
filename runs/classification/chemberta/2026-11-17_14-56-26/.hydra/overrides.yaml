@@ -1,0 +1,3 @@
+- model=chemberta
+- task=classification
+- train.epochs=2

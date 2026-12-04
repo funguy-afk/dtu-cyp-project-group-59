@@ -1,0 +1,36 @@
+{
+  "task": "regression",
+  "model": "atom_jepa",
+  "metric": "macro_ST-RAE",
+  "training_results": [
+    {
+      "mode": "encoder_unfrozen",
+      "freeze_encoder": false,
+      "encoder_lr": 5e-06,
+      "macro_ST-RAE": 0.7016947181762162
+    },
+    {
+      "mode": "encoder_unfrozen",
+      "freeze_encoder": false,
+      "encoder_lr": 1e-05,
+      "macro_ST-RAE": 0.7005070764550847
+    },
+    {
+      "mode": "encoder_unfrozen",
+      "freeze_encoder": false,
+      "encoder_lr": 2e-05,
+      "macro_ST-RAE": 0.708658930761717
+    },
+    {
+      "mode": "encoder_frozen",
+      "freeze_encoder": true,
+      "macro_ST-RAE": 0.7756488821517062
+    }
+  ],
+  "best_training_results": {
+    "mode": "encoder_unfrozen",
+    "freeze_encoder": false,
+    "encoder_lr": 1e-05,
+    "macro_ST-RAE": 0.7005070764550847
+  }
+}

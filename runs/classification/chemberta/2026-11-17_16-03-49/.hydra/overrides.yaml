@@ -1,0 +1,4 @@
+- model=chemberta
+- task=classification
+- train.epochs=30
+- model.precision=bf16

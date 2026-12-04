@@ -1,0 +1,13 @@
+- model=grover
+- task=classification
+- seed=42
+- device=cuda
+- model.checkpoint=grover_large.pt
+- seed=42
+- train.epochs=30
+- train.batch_size=8
+- keep_checkpoint=false
+- model.encoder_lr=1e-4
+- model.fingerprint_source=atom
+- readout.hidden_dim=1024
+- model.dropout=0.1

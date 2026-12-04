@@ -1,0 +1,12 @@
+[2026-11-17 17:30:28,287][httpx2][INFO] - HTTP Request: GET https://huggingface.co/api/models/DeepChem/ChemBERTa-77M-MLM "HTTP/1.1 200 OK"
+[2026-11-17 17:30:28,396][httpx2][INFO] - HTTP Request: GET https://huggingface.co/api/models/DeepChem/ChemBERTa-77M-MLM/tree/main/additional_chat_templates?recursive=false&expand=false "HTTP/1.1 404 Not Found"
+[2026-11-17 17:30:28,506][httpx2][INFO] - HTTP Request: GET https://huggingface.co/api/models/DeepChem/ChemBERTa-77M-MLM/tree/main?recursive=true&expand=false "HTTP/1.1 200 OK"
+[2026-11-17 17:30:28,616][httpx2][INFO] - HTTP Request: GET https://huggingface.co/api/models/DeepChem/ChemBERTa-77M-MLM "HTTP/1.1 200 OK"
+[2026-11-17 17:30:28,906][httpx2][INFO] - HTTP Request: HEAD https://huggingface.co/DeepChem/ChemBERTa-77M-MLM/resolve/main/model.safetensors "HTTP/1.1 404 Not Found"
+[2026-11-17 17:30:28,906][huggingface_hub.utils._http][WARNING] - Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[2026-11-17 17:30:29,015][httpx2][INFO] - HTTP Request: GET https://huggingface.co/api/models/DeepChem/ChemBERTa-77M-MLM "HTTP/1.1 200 OK"
+[2026-11-17 17:30:29,129][httpx2][INFO] - HTTP Request: GET https://huggingface.co/api/models/DeepChem/ChemBERTa-77M-MLM/commits/main "HTTP/1.1 200 OK"
+[2026-11-17 17:30:29,248][httpx2][INFO] - HTTP Request: GET https://huggingface.co/api/models/DeepChem/ChemBERTa-77M-MLM/discussions?p=0 "HTTP/1.1 200 OK"
+[2026-11-17 17:30:29,364][httpx2][INFO] - HTTP Request: GET https://huggingface.co/api/models/DeepChem/ChemBERTa-77M-MLM/commits/refs%2Fpr%2F2 "HTTP/1.1 200 OK"
+[2026-11-17 17:30:29,474][httpx2][INFO] - HTTP Request: HEAD https://huggingface.co/DeepChem/ChemBERTa-77M-MLM/resolve/refs%2Fpr%2F2/model.safetensors.index.json "HTTP/1.1 404 Not Found"
+[2026-11-17 17:30:29,582][httpx2][INFO] - HTTP Request: HEAD https://huggingface.co/DeepChem/ChemBERTa-77M-MLM/resolve/refs%2Fpr%2F2/model.safetensors "HTTP/1.1 302 Found"

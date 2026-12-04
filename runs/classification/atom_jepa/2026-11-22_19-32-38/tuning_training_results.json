@@ -1,0 +1,36 @@
+{
+  "task": "classification",
+  "model": "atom_jepa",
+  "metric": "macro_MCC",
+  "training_results": [
+    {
+      "mode": "encoder_unfrozen",
+      "freeze_encoder": false,
+      "encoder_lr": 5e-06,
+      "macro_MCC": 0.28199251469189707
+    },
+    {
+      "mode": "encoder_unfrozen",
+      "freeze_encoder": false,
+      "encoder_lr": 1e-05,
+      "macro_MCC": 0.2812491790167578
+    },
+    {
+      "mode": "encoder_unfrozen",
+      "freeze_encoder": false,
+      "encoder_lr": 2e-05,
+      "macro_MCC": 0.2315895630223071
+    },
+    {
+      "mode": "encoder_frozen",
+      "freeze_encoder": true,
+      "macro_MCC": 0.18566594531819428
+    }
+  ],
+  "best_training_results": {
+    "mode": "encoder_unfrozen",
+    "freeze_encoder": false,
+    "encoder_lr": 5e-06,
+    "macro_MCC": 0.28199251469189707
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "device": "cuda:1",
+  "seconds": 1648.5,
+  "peak_cuda_mib": 3944
+}
