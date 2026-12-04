@@ -83,6 +83,9 @@ def train_torch(cfg, train, val, targets, task, data, out):
     """Trains a torch model with the epoch loop; returns a function frame -> predictions."""
     if cfg.train.epochs < 1 or cfg.train.batch_size < 1:
         raise ValueError('epochs and batch_size must be positive')
+    patience = cfg.train.get('patience')
+    if patience is not None and (type(patience) is not int or patience < 1):
+        raise ValueError('patience must be a positive integer')
     model = MODELS[cfg.model.type](cfg.model, cfg.readout, len(targets), data, cfg.device)
     model.fit_preprocessing(train)  # Feature scaling etc. is fitted on the training split ONLY.
     mean = torch.zeros(len(targets), device=model.device)
@@ -97,6 +100,7 @@ def train_torch(cfg, train, val, targets, task, data, out):
     val_loader = model.loader(val, targets, batch_size)
     optimizer = torch.optim.AdamW(model.param_groups(), weight_decay=cfg.train.weight_decay)
     best = float('inf')
+    best_epoch = 0
     for epoch in range(1, cfg.train.epochs + 1):
         model.train()
         loss_sum, observed = 0., 0
@@ -126,8 +130,12 @@ def train_torch(cfg, train, val, targets, task, data, out):
         print(json.dumps(record), flush=True)
         if selection < best:
             best = selection
+            best_epoch = epoch
             torch.save({'model': model.state_dict(), 'mean': mean, 'std': std,
                         'epoch': epoch, 'config': cfg_dict(cfg)}, out / 'best.pt')
+        elif patience is not None and epoch - best_epoch >= patience:
+            print(f'Early stopping at epoch {epoch} after {patience} epochs without improvement.', flush=True)
+            break
     saved = torch.load(out / 'best.pt', map_location=model.device, weights_only=True)
     model.load_state_dict(saved['model'])
     mean, std = saved['mean'], saved['std']
