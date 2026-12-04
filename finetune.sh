@@ -19,6 +19,15 @@ MODEL="${MODEL:-atom_jepa}"
 TASK="${TASK:-regression}"
 OVERRIDES="${OVERRIDES:-}"
 
+case "$MODEL" in 
+    morgan_rdkit_lgbm)
+        MODEL_CONFIG="morgan_rdkit_lgbm_${TASK}"
+        ;;
+    *)
+        MODEL_CONFIG="$MODEL"
+        ;;
+esac
+
 # Submit from the starter directory. Set up this venv BEFORE submitting.
 cd "${LS_SUBCWD:?Submit using bsub from the starter directory}"
 source "${CYP_VENV:-$PWD/.venv}/bin/activate"
@@ -26,7 +35,7 @@ export OMP_NUM_THREADS=4
 export MKL_NUM_THREADS=4
 # Keep Hugging Face cache consistent with the pre-download command in README.
 export HF_HOME="${HF_HOME:-$PWD/.hf_cache}"
-[[ -f "conf/model/$MODEL.yaml" ]] || { echo "Unknown MODEL=$MODEL" >&2; exit 2; }
+[[ -f "conf/model/$MODEL_CONFIG.yaml" ]] || { echo "Unknown MODEL=$MODEL" >&2; exit 2; }
 case "$TASK" in regression|classification) ;; *) echo "Invalid TASK=$TASK" >&2; exit 2;; esac
 nvidia-smi
 python -c 'import torch; assert torch.cuda.is_available(), "CUDA-enabled PyTorch/GPU required"; print(torch.__version__, torch.version.cuda)'
@@ -36,4 +45,4 @@ for f in train val test; do
     [[ -f "data/$TASK/$f.csv" ]] || { echo "Missing data/$TASK/$f.csv; run prepare_data.sh first" >&2; exit 2; }
 done
 # Results go to runs/<task>/<model>/<timestamp>/ (set in conf/config.yaml).
-python -u finetune.py model="$MODEL" task="$TASK" seed=42 device=cuda $OVERRIDES
+python -u finetune.py model="$MODEL_CONFIG" task="$TASK" seed=42 device=cuda $OVERRIDES
